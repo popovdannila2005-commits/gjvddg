@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Наша история 💞</title>
+<meta name="claude:search" content="Мини-приложение на русском: можно добавить фото и круглые видео-кружки, а в конце появляется сердце из фраз «я тебя люблю» на разных языках.">
+<style>
+:root{--bg:#fff0f4;--text:#4a2333;--accent:#c93662;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a121d;--text:#ffe6ee;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a121d;--text:#ffe6ee;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center}
+main{max-width:440px;margin:auto;padding:20px 16px}
+label,button{display:block;margin:10px 0;padding:14px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:17px;width:100%;box-sizing:border-box}
+input{position:absolute;opacity:0;width:1px;height:1px}
+#photos img{width:100%;border-radius:18px;margin-top:12px}
+#circles video{width:240px;height:240px;border-radius:50%;object-fit:cover;margin-top:12px;border:4px solid var(--accent)}
+canvas{width:100%;display:none;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Наша история 💞</h1>
+<label>Добавить фото 📷<input type="file" id="p" accept="image/*" multiple></label>
+<div id="photos"></div>
+<label>Добавить кружки 🎥<input type="file" id="v" accept="video/*" multiple></label>
+<div id="circles"></div>
+<button id="go">Финал ❤️</button>
+<canvas id="h" width="900" height="840" role="img" aria-label="Сердце из фразы «я тебя люблю» на разных языках"></canvas>
+</main>
+<script>
+function add(input,box,tag){
+  document.getElementById(input).onchange=e=>{
+    for(const f of e.target.files){
+      const el=document.createElement(tag);
+      el.src=URL.createObjectURL(f);
+      if(tag==="video"){el.controls=true;el.playsInline=true;el.preload="metadata"}
+      else el.alt="Наше фото";
+      document.getElementById(box).append(el);
+    }
+    e.target.value="";
+  };
+}
+add("p","photos","img");
+add("v","circles","video");
+
+const words=["Я тебя люблю","I love you","Я тебе кохаю","Я цябе кахаю","Je t’aime","Te amo","Ti amo","Ich liebe dich","Eu te amo","Ik hou van jou","Jag älskar dig","Jeg elsker dig","Kocham cię","Miluji tě","Ľúbim ťa","Volim te","Обичам те","Te iubesc","Szeretlek","Σ’ αγαπώ","Seni seviyorum","Мен сені сүйемін","Men seni sevaman","Мин сине яратам","Ես քեզ սիրում եմ","მიყვარხარ","Səni sevirəm","אני אוהב אותך","أحبك","دوستت دارم","मैं तुमसे प्यार करता हूँ","আমি তোমাকে ভালোবাসি","我爱你","愛してる","사랑해","ฉันรักคุณ","Anh yêu em","Aku cinta kamu","Mahal kita","Nakupenda","Ek is lief vir jou","Rakastan sinua","Ma armastan sind","Es tevi mīlu","Aš tave myliu","Ég elska þig","Mi amas vin"];
+const c=document.getElementById("h"),x=c.getContext("2d");
+function inside(px,py){
+  const a=(px-450)/370,b=(390-py)/350;
+  return Math.pow(a*a+b*b-1,3)-a*a*b*b*b<=0;
+}
+function heart(){
+  x.clearRect(0,0,900,840);
+  x.font="bold 17px system-ui,sans-serif";x.textBaseline="middle";
+  let i=0;
+  for(let y=12;y<840;y+=21){
+    let s=null;
+    for(let px=0;px<=900;px+=3){
+      const on=px<900&&inside(px,y);
+      if(on&&s===null)s=px;
+      if(!on&&s!==null){fill(s,px,y);s=null}
+    }
+  }
+  function fill(a,b,y){
+    const row=[];let w=0;
+    for(;;){
+      const t=words[i%words.length],n=x.measureText(t).width;
+      if(w+n>b-a)break;
+      row.push([t,n]);w+=n+7;i++;
+    }
+    let px=a+(b-a-w+7)/2;
+    row.forEach(([t,n],k)=>{x.fillStyle=["#c93662","#e0527a","#d63a3a"][(k+y)%3];x.fillText(t,px,y);px+=n+7});
+  }
+}
+document.getElementById("go").onclick=()=>{c.style.display="block";heart();c.scrollIntoView({behavior:"smooth"})};
+</script>
+</body>
+</html>
